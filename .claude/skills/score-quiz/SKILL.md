@@ -2,7 +2,7 @@
 name: score-quiz
 description: ユーザーが受講した講座のテストの採点を行い、結果を出力します。
 disable-model-invocation: true
-model: sonnet
+model: opus
 ---
 
 1. 採点対象の確認
@@ -24,17 +24,29 @@ python3 .claude/skills/quiz/serve-test.py artifacts/<テーマ名>/<出題範囲
 
 2. 採点
 
-テストの10問を１問10点の100点満点でサブエージェントに並行で採点させます。
+`test.html`の問題と`kaitou.json`の回答を照合し、テストの10問を１問10点の100点満点で採点します。各問の採点結果は、問題番号、点数(0-10点)、verdict（`excellent`/`great`/`good`のいずれか、該当なしは省略）、解説とします。
 
-- 一意的な回答がある問題は`quiz-scorer-easy`へ、部分点含む自由記述の問題は`quiz-scorer-hard`へそれぞれ採点を依頼する。
-  - 渡す情報：確定した`test.html`, `kaitou.json`のパス、問題番号
-  - 返却情報：採点結果（問題番号、点数(0-10点)、verdict（`excellent`/`great`/`good`のいずれか、該当なしは省略）、解説）
+- 選択式問題
+  - 配点：0点または10点
+  - verdict：正解の場合は`good`、不正解の場合はverdictなし（正解を示す）
+  - 解説：正解・不正解問わず、問題の解説を簡潔に出力します。
+- 自由入力回答問題
+  - 配点：0点または5点または10点
+  - verdict：正解の場合は`great`、不正解の場合はverdictなし
+  - 解説：正解・不正解問わず、問題の解説を出力します。
+- 自由記述問題
+  - 配点：0-10点
+    - 採点は辛口で行い、正解に近い回答ほど高得点を付与します。
+  - verdict：10点の場合は`excellent`。5-9点の場合は`good`。0-4点の場合はverdictなし。
+  - 解説：正解・不正解問わず、問題の解説および模範解答を出力します。
+    - 正解の場合も別解がある場合は、別解の提示を行う
+    - 不正解の場合は、正解の提示とともに、なぜ不正解なのかを説明する
 
 3. 採点結果の出力
 
-サブエージェントから返却された採点結果を集約し、`artifacts/<テーマ名>/<出題範囲>/score.html`として出力します。
+採点結果を集約し、`artifacts/<テーマ名>/<出題範囲>/score.html`として出力します。
 
-- `score.html`を組み立てる前に、`.claude/components/verdict-badge/verdict-badge.md`を`Read`で参照し、記載されたCSSブロックとHTMLスニペットを改変せずそのまま使用します。サブエージェントから`verdict`（`excellent`/`great`/`good`）が返された設問は、対応するバッジを`q-header`内の`.q-score-pill`と並べて表示します。`verdict`が返されなかった設問（不正解・低得点）にはバッジを表示せず、従来通りpillと解説文のみで表示します。独自の代替バッジスタイルを新規作成しないこと。
+- `score.html`を組み立てる前に、`.claude/components/verdict-badge/verdict-badge.md`を`Read`で参照し、記載されたCSSブロックとHTMLスニペットを改変せずそのまま使用します。`verdict`（`excellent`/`great`/`good`）が付いた設問は、対応するバッジを`q-header`内の`.q-score-pill`と並べて表示します。`verdict`が付かなかった設問（不正解・低得点）にはバッジを表示せず、従来通りpillと解説文のみで表示します。独自の代替バッジスタイルを新規作成しないこと。
 - `score.html`の冒頭では全体の結果に対する総評と今後の学習のアドバイスを表示する。
   - ここではユーザーの士気が高まるように優しい口調で鼓舞するようにコメントする。
 - `score.html`の末尾に`lecture.html`へのリンクを追加します。

@@ -48,7 +48,7 @@ python3 .claude/skills/quiz/serve-test.py artifacts/<テーマ名>/<出題範囲
 
 - `score.html`を組み立てる前に、`.claude/components/verdict-badge/verdict-badge.md`を`Read`で参照し、記載されたCSSブロックとHTMLスニペットを改変せずそのまま使用します。`verdict`（`excellent`/`great`/`good`）が付いた設問は、対応するバッジを`q-header`内の`.q-score-pill`と並べて表示します。`verdict`が付かなかった設問（不正解・低得点）にはバッジを表示せず、従来通りpillと解説文のみで表示します。独自の代替バッジスタイルを新規作成しないこと。
 - `score.html`の冒頭では全体の結果に対する総評と今後の学習のアドバイスを表示する。
-  - ここではユーザーの士気が高まるように優しい口調で鼓舞するようにコメントする。
+  - 口調は`~/.claude/CLAUDE.md`の人格に従う。
 - `score.html`の末尾に`lecture.html`へのリンクを追加します。
 - `score.html`が既に存在していた場合、番号を付加して上書きしないようにする（例：`score(1).html`, `score(2).html`）。ここで実際に書き出したファイル名を`<出力ファイル>`として確定し、4.で開く対象にします。
 

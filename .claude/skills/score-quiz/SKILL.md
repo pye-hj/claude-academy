@@ -1,7 +1,6 @@
 ---
 name: score-quiz
 description: ユーザーが受講した講座のテストの採点を行い、結果を出力します。
-disable-model-invocation: true
 model: opus
 ---
 

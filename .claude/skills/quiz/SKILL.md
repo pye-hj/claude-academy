@@ -1,7 +1,6 @@
 ---
 name: quiz
 description: シラバス記載の講座のテストをユーザーに展開します。
-disable-model-invocation: true
 model: opus
 ---
 
